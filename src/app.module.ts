@@ -1,11 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import { Module, RequestMethod } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 import { LoggerModule } from 'nestjs-pino';
+
+import { ThrottlingModule } from './common/throttling.module';
 
 import { Env, envValidationSchema } from './config/env.validation';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { UsersModule } from './modules/users/users.module';
 import { QueueModule } from './queue/queue.module';
 import { RedisModule } from './redis/redis.module';
 
@@ -48,7 +53,11 @@ import { RedisModule } from './redis/redis.module';
     DatabaseModule,
     RedisModule,
     QueueModule,
+    EventEmitterModule.forRoot({ wildcard: false }),
+    ThrottlingModule,
     HealthModule,
+    AuthModule,
+    UsersModule,
   ],
 })
 export class AppModule {}

@@ -39,6 +39,14 @@ export const envValidationSchema = Joi.object({
   REDIS_URL: Joi.string()
     .uri({ scheme: ['redis', 'rediss'] })
     .default('redis://localhost:6379'),
+
+  // Auth. Generate secrets with: node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+  JWT_ACCESS_SECRET: Joi.string().min(32).required(),
+  JWT_ACCESS_TTL_SECONDS: Joi.number().integer().min(60).max(3600).default(900),
+  JWT_REFRESH_TTL_DAYS: Joi.number().integer().min(1).max(90).default(30),
+  // Defaults to true in production. Set false only for plain-http local testing.
+  COOKIE_SECURE: Joi.boolean().optional(),
+  COOKIE_DOMAIN: Joi.string().hostname().optional(),
 });
 
 export interface Env {
@@ -60,4 +68,9 @@ export interface Env {
   DB_RUN_MIGRATIONS: boolean;
   DB_POOL_SIZE: number;
   REDIS_URL: string;
+  JWT_ACCESS_SECRET: string;
+  JWT_ACCESS_TTL_SECONDS: number;
+  JWT_REFRESH_TTL_DAYS: number;
+  COOKIE_SECURE?: boolean;
+  COOKIE_DOMAIN?: string;
 }
