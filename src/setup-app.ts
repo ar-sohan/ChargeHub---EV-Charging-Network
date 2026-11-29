@@ -28,7 +28,7 @@ export const errorMappers: ErrorMapper[] = [];
  * Shared bootstrap used by main.ts and the e2e tests, so tests exercise the
  * exact same middleware, validation and error handling as production.
  */
-export async function setupApp<T extends INestApplication>(app: T): Promise<T> {
+export function setupApp<T extends INestApplication>(app: T): T {
   const config = app.get(ConfigService<Env, true>);
   const express = app as unknown as NestExpressApplication;
 
@@ -66,7 +66,7 @@ export async function setupApp<T extends INestApplication>(app: T): Promise<T> {
   app.enableShutdownHooks();
 
   const io = new RedisIoAdapter(app);
-  await io.connect();
+  io.connect();
   app.useWebSocketAdapter(io);
 
   if (config.get('SWAGGER_ENABLED', { infer: true })) {

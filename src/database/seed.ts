@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 /**
  * Demo data for local development and reviews: npm run seed
  *

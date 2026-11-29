@@ -11,6 +11,7 @@ import { DataSource, In, IsNull, Not, Repository } from 'typeorm';
 import { paginate, PaginationQueryDto } from '../../common/dto/pagination.dto';
 import { formatBdt } from '../../common/time/format';
 import { PG, pgCode } from '../../database/database-errors';
+import { rawQuery } from '../../database/raw-query';
 import { BookingStatus } from '../bookings/booking.enums';
 import { Booking } from '../bookings/entities/booking.entity';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -108,15 +109,17 @@ export class EarningsService {
         .where('l.ownerId = :ownerId', { ownerId })
         .getRawOne<{ earned: number }>(),
       // Booked and paid but not yet settled (session not over or payment not verified).
-      this.db.query(
+      rawQuery<{ pending: number }>(
+        this.db,
         `SELECT coalesce(sum(b.owner_earning), 0)::float AS pending
            FROM bookings b JOIN garages g ON g.id = b.garage_id
           WHERE g.owner_id = $1
             AND b.status IN ('CONFIRMED','CHECKED_IN','COMPLETED','NO_SHOW')
             AND NOT EXISTS (SELECT 1 FROM ledger_entries l WHERE l.booking_id = b.id AND l.type = 'EARNING')`,
         [ownerId],
-      ) as Promise<Array<{ pending: number }>>,
-      this.db.query(
+      ),
+      rawQuery<{ month: string; amount: number }>(
+        this.db,
         `SELECT to_char(date_trunc('month', l.created_at AT TIME ZONE 'Asia/Dhaka'), 'YYYY-MM') AS month,
                 sum(l.amount)::float AS amount
            FROM ledger_entries l
@@ -124,7 +127,7 @@ export class EarningsService {
             AND l.created_at > now() - interval '6 months'
           GROUP BY 1 ORDER BY 1`,
         [ownerId],
-      ) as Promise<Array<{ month: string; amount: number }>>,
+      ),
     ]);
     const profile = await this.owners.findOne({ where: { userId: ownerId } });
     return {

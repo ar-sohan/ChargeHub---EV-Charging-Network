@@ -82,7 +82,7 @@ export class UsersService {
           passwordHash,
           role: dto.role,
           status:
-            dto.role === UserRole.TECHNICIAN
+            dto.role === UserRole.TECHNICIAN && !opts.byAdmin
               ? UserStatus.PENDING_APPROVAL
               : UserStatus.ACTIVE,
         }),

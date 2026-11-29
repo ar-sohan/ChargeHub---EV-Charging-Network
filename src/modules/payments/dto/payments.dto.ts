@@ -52,7 +52,7 @@ export class ManualPaymentDto {
     example: '9KD7XQ2M1A',
     description: 'TrxID from the bKash/Nagad SMS',
   })
-  @Transform(({ value }) =>
+  @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim().toUpperCase() : value,
   )
   @Matches(/^[A-Z0-9]{8,20}$/, {

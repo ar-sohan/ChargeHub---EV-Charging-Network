@@ -1,17 +1,9 @@
-const WEEKDAY_INDEX = [
-  'sun',
-  'mon',
-  'tue',
-  'wed',
-  'thu',
-  'fri',
-  'sat',
-] as const;
+type WeekdayKey = 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat';
 
 export interface LocalParts {
   /** YYYY-MM-DD in the target zone */
   date: string;
-  weekday: (typeof WEEKDAY_INDEX)[number];
+  weekday: WeekdayKey;
   /** minutes since local midnight */
   minutes: number;
 }

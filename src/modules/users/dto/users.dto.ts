@@ -25,7 +25,9 @@ export class UpdateMeDto {
   @IsOptional()
   @IsString()
   @Length(2, 120)
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   fullName?: string;
 
   @ApiPropertyOptional()

@@ -43,7 +43,7 @@ export class AuthMailListener {
         },
       }),
     );
-    if (e.role === UserRole.TECHNICIAN) {
+    if (e.role === (UserRole.TECHNICIAN as string)) {
       await this.notifications.notifyRole(UserRole.ADMIN, {
         type: 'technician.applied',
         title: 'New technician application',

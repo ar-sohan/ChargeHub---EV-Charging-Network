@@ -26,6 +26,7 @@ import { Garage } from './entities/garage.entity';
 import {
   ALWAYS_OPEN,
   Amenity,
+  BayKind,
   BayStatus,
   GarageStatus,
   OpeningHours,
@@ -257,8 +258,7 @@ export class GaragesService {
         ownerId,
         contactPhone: normalisePhone(dto.contactPhone),
         amenities: (dto.amenities ?? []) as Amenity[],
-        openingHours:
-          (dto.openingHours as OpeningHours | undefined) ?? ALWAYS_OPEN,
+        openingHours: dto.openingHours ?? ALWAYS_OPEN,
         status: GarageStatus.DRAFT,
       }),
     );
@@ -278,7 +278,7 @@ export class GaragesService {
         ? { contactPhone: normalisePhone(dto.contactPhone) }
         : {}),
       amenities: dto.amenities as Amenity[] | undefined,
-      openingHours: dto.openingHours as OpeningHours | undefined,
+      openingHours: dto.openingHours,
     });
     await this.invalidate();
     return this.getOwned(ownerId, id);
@@ -363,7 +363,9 @@ export class GaragesService {
   private chargerFields(
     dto: Partial<Pick<Bay, 'kind' | 'connector' | 'powerKw'>>,
   ) {
-    return dto.kind === 'PARKING' ? { connector: null, powerKw: null } : {};
+    return dto.kind === BayKind.PARKING
+      ? { connector: null, powerKw: null }
+      : {};
   }
 
   // ---------------------------------------------------------------- admin

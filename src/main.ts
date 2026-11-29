@@ -10,7 +10,7 @@ async function bootstrap() {
     bufferLogs: true,
     rawBody: true,
   });
-  await setupApp(app);
+  setupApp(app);
   const port = app.get(ConfigService<Env, true>).get('PORT', { infer: true });
   await app.listen(port, '0.0.0.0');
 }

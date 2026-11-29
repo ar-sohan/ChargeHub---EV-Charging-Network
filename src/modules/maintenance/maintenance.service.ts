@@ -14,8 +14,10 @@ import type { Queue } from 'bullmq';
 import { DataSource, In, LessThan, Repository } from 'typeorm';
 
 import { paginate } from '../../common/dto/pagination.dto';
+import { rawQuery } from '../../database/raw-query';
 import { formatWindow } from '../../common/time/format';
 import { AuthUser } from '../auth/decorators/auth.decorators';
+import { BookingStatus } from '../bookings/booking.enums';
 import { BookingsService } from '../bookings/bookings.service';
 import { Booking } from '../bookings/entities/booking.entity';
 import { Bay } from '../garages/entities/bay.entity';
@@ -39,6 +41,7 @@ import {
   OFFLINE_SEVERITIES,
   TICKET_TRANSITIONS,
   TicketEventKind,
+  TicketSeverity,
   TicketStatus,
   TicketType,
 } from './maintenance.enums';
@@ -155,7 +158,7 @@ export class MaintenanceService implements OnModuleInit {
     if (garage.ownerId !== actor.id) {
       await this.notifications.notify(garage.ownerId, {
         type: 'ticket.created',
-        title: `${dto.severity === 'CRITICAL' ? 'Critical fault' : 'Issue reported'} ${ticket.reference}`,
+        title: `${dto.severity === TicketSeverity.CRITICAL ? 'Critical fault' : 'Issue reported'} ${ticket.reference}`,
         body:
           summary +
           (takeOffline ? '. The bay is offline until it is fixed.' : ''),
@@ -195,7 +198,7 @@ export class MaintenanceService implements OnModuleInit {
       (b) => !ticket.expectedBackAt || b.startsAt < ticket.expectedBackAt,
     );
     for (const booking of affected) {
-      if (booking.status === 'CHECKED_IN') continue; // car is already parked; owner handles on site
+      if (booking.status === BookingStatus.CHECKED_IN) continue; // car is already parked; owner handles on site
       const when = formatWindow(
         booking.startsAt,
         booking.endsAt,
@@ -511,32 +514,39 @@ export class MaintenanceService implements OnModuleInit {
   // ------------------------------------------------------------ reads
 
   private baseQuery() {
-    return this.tickets
-      .createQueryBuilder('t')
-      .innerJoin('t.garage', 'g')
-      .addSelect([
-        'g.id',
-        'g.name',
-        'g.area',
-        'g.addressLine',
-        'g.latitude',
-        'g.longitude',
-        'g.ownerId',
-        'g.contactPhone',
-      ])
-      .leftJoin('t.bay', 'bay')
-      .addSelect([
-        'bay.id',
-        'bay.label',
-        'bay.kind',
-        'bay.connector',
-        'bay.powerKw',
-        'bay.status',
-      ])
-      .leftJoin('t.technician', 'tech')
-      .addSelect(['tech.id', 'tech.fullName', 'tech.phone'])
-      .innerJoin('t.reportedBy', 'rep')
-      .addSelect(['rep.id', 'rep.fullName']);
+    return (
+      this.tickets
+        .createQueryBuilder('t')
+        .innerJoin('t.garage', 'g')
+        .addSelect([
+          'g.id',
+          'g.name',
+          'g.area',
+          'g.addressLine',
+          'g.latitude',
+          'g.longitude',
+          'g.ownerId',
+          'g.contactPhone',
+        ])
+        .leftJoin('t.bay', 'bay')
+        .addSelect([
+          'bay.id',
+          'bay.label',
+          'bay.kind',
+          'bay.connector',
+          'bay.powerKw',
+          'bay.status',
+        ])
+        .leftJoin('t.technician', 'tech')
+        .addSelect(['tech.id', 'tech.fullName', 'tech.phone'])
+        .innerJoin('t.reportedBy', 'rep')
+        .addSelect(['rep.id', 'rep.fullName'])
+        // Selected (not just ordered) so TypeORM can paginate joined rows by it.
+        .addSelect(
+          `CASE t.severity WHEN 'CRITICAL' THEN 0 WHEN 'HIGH' THEN 1 WHEN 'MEDIUM' THEN 2 ELSE 3 END`,
+          'severity_rank',
+        )
+    );
   }
 
   async list(actor: AuthUser, query: ListTicketsQuery) {
@@ -564,11 +574,11 @@ export class MaintenanceService implements OnModuleInit {
     if (query.garageId)
       qb.andWhere('t.garageId = :garageId', { garageId: query.garageId });
     // Most urgent first, then oldest.
-    qb.orderBy(
-      `CASE t.severity WHEN 'CRITICAL' THEN 0 WHEN 'HIGH' THEN 1 WHEN 'MEDIUM' THEN 2 ELSE 3 END`,
-      'ASC',
-    ).addOrderBy('t.createdAt', 'ASC');
-    if (!query.active && !query.status) qb.orderBy('t.updatedAt', 'DESC');
+    if (query.active || query.status) {
+      qb.orderBy('severity_rank', 'ASC').addOrderBy('t.createdAt', 'ASC');
+    } else {
+      qb.orderBy('t.updatedAt', 'DESC');
+    }
     const [items, total] = await qb.getManyAndCount();
     return paginate(items, total, query);
   }
@@ -594,10 +604,7 @@ export class MaintenanceService implements OnModuleInit {
         .setParameters({ lat: query.lat, lng: query.lng })
         .orderBy('distance', 'ASC');
     } else {
-      qb.orderBy(
-        `CASE t.severity WHEN 'CRITICAL' THEN 0 WHEN 'HIGH' THEN 1 WHEN 'MEDIUM' THEN 2 ELSE 3 END`,
-        'ASC',
-      ).addOrderBy('t.createdAt', 'ASC');
+      qb.orderBy('severity_rank', 'ASC').addOrderBy('t.createdAt', 'ASC');
     }
     const [items, total] = await qb.getManyAndCount();
     return paginate(items, total, query);
@@ -636,13 +643,18 @@ export class MaintenanceService implements OnModuleInit {
   }
 
   async technicianStats(technicianId: string) {
-    const [row] = (await this.db.query(
+    const [row] = await rawQuery<{
+      completed: number;
+      active: number;
+      avg_hours: number;
+    }>(
+      this.db,
       `SELECT count(*) FILTER (WHERE status IN ('RESOLVED','CLOSED'))::int AS completed,
               count(*) FILTER (WHERE status IN ('ASSIGNED','IN_PROGRESS','ON_HOLD'))::int AS active,
               coalesce(avg(extract(epoch FROM resolved_at - assigned_at) / 3600) FILTER (WHERE resolved_at IS NOT NULL), 0)::float AS avg_hours
          FROM maintenance_tickets WHERE technician_id = $1`,
       [technicianId],
-    )) as Array<{ completed: number; active: number; avg_hours: number }>;
+    );
     return {
       completed: row.completed,
       active: row.active,

@@ -44,7 +44,7 @@ export class RealtimeGateway implements OnGatewayConnection {
       const state = await this.authState.get(sub);
       if (!state || state.status === UserStatus.SUSPENDED)
         throw new Error('inactive account');
-      socket.data.userId = sub;
+      (socket.data as { userId?: string }).userId = sub;
       await socket.join([userRoom(sub), roleRoom(state.role)]);
       socket.emit('ready', { userId: sub });
     } catch (err) {

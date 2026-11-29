@@ -3,6 +3,7 @@ import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 
 import { paginate } from '../../common/dto/pagination.dto';
+import { rawQuery } from '../../database/raw-query';
 import { CacheService } from '../../redis/cache.service';
 import { AuthService } from '../auth/auth.service';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -30,7 +31,7 @@ export class AdminService {
    */
   overview() {
     return this.cache.getOrSet(CACHE_ADMIN, 'overview', 60, async () => {
-      const q = <T>(sql: string) => this.db.query(sql) as Promise<T[]>;
+      const q = <T>(sql: string) => rawQuery<T>(this.db, sql);
       const [queues, users, garages, money, daily, ticketsBySeverity] =
         await Promise.all([
           q<Record<string, number>>(`

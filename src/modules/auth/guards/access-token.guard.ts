@@ -66,8 +66,10 @@ export class AccessTokenGuard implements CanActivate {
     }
 
     const state = await this.authState.get(payload.sub);
-    if (!state) throw new UnauthorizedException('Account no longer exists');
-    if (state.status === UserStatus.SUSPENDED) {
+    if (!state || state.status === UserStatus.SUSPENDED) {
+      // Public pages stay browsable; the account itself is locked out.
+      if (isPublic) return true;
+      if (!state) throw new UnauthorizedException('Account no longer exists');
       throw new ForbiddenException(
         'This account is suspended. Contact support.',
       );

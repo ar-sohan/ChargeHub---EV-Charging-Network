@@ -37,7 +37,7 @@ export class CreateBookingDto extends QuoteQuery {
   @IsOptional()
   @IsString()
   @MaxLength(32)
-  @Transform(({ value }) =>
+  @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim().toUpperCase() : value,
   )
   vehiclePlate?: string;

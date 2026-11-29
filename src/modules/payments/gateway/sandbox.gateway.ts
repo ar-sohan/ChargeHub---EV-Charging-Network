@@ -204,15 +204,11 @@ export class SandboxGateway implements PaymentGateway {
     };
   }
 
-  async refund(input: {
-    gatewayTxnId: string;
-    amount: number;
-    reason: string;
-  }) {
+  refund(input: { gatewayTxnId: string; amount: number; reason: string }) {
     this.logger.log(
       `sandbox refund ${input.amount} on ${input.gatewayTxnId}: ${input.reason}`,
     );
-    return { refundId: id('re_sbx') };
+    return Promise.resolve({ refundId: id('re_sbx') });
   }
 
   parseWebhook(rawBody: Buffer, header: string | undefined): GatewayEvent {

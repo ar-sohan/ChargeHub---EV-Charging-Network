@@ -57,7 +57,7 @@ export class NotificationsService {
         this.gateway.toUsers([row.userId], 'notification', row);
       if (input.email) await this.email(ids, input);
       return rows;
-    } catch (err) {
+    } catch (err: unknown) {
       // Notifications are best-effort: never fail the business action that triggered them.
       this.logger.error(
         { err, type: input.type },

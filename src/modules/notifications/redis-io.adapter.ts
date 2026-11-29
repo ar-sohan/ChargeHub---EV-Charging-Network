@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { IoAdapter } from '@nestjs/platform-socket.io';
 import { createAdapter } from '@socket.io/redis-adapter';
 import Redis from 'ioredis';
-import type { ServerOptions } from 'socket.io';
+import type { Server, ServerOptions } from 'socket.io';
 
 /**
  * Socket.IO adapter backed by Redis pub/sub: an event emitted on one API
@@ -17,7 +17,7 @@ export class RedisIoAdapter extends IoAdapter {
     super(ctx);
   }
 
-  async connect() {
+  connect() {
     const url = this.ctx.get(ConfigService).getOrThrow<string>('REDIS_URL');
     const pub = new Redis(url);
     const sub = pub.duplicate();
@@ -35,12 +35,13 @@ export class RedisIoAdapter extends IoAdapter {
       ...options,
       cors: { origin: origins, credentials: true },
       transports: ['websocket', 'polling'],
-    });
+    }) as Server;
     if (this.adapter) server.adapter(this.adapter);
     return server;
   }
 
-  async close() {
+  async close(server: Parameters<IoAdapter['close']>[0]) {
+    await super.close(server);
     await Promise.all(this.clients.map((c) => c.quit().catch(() => undefined)));
   }
 }

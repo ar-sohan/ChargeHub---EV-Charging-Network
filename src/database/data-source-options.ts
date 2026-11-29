@@ -34,7 +34,11 @@ export function buildDataSourceOptions(env: DbEnv): DataSourceOptions {
     migrationsTableName: 'schema_migrations',
     migrationsRun: bool(env.DB_RUN_MIGRATIONS, true),
     synchronize: false,
-    logging: bool(env.DB_LOGGING, false) ? ['query', 'error'] : ['error'],
+    logging: bool(env.DB_LOGGING, false)
+      ? ['query', 'error']
+      : env.NODE_ENV === 'test'
+        ? false // expected constraint violations are asserted, not logged
+        : ['error'],
     extra: { max: Number(env.DB_POOL_SIZE ?? 10) },
   };
 }
