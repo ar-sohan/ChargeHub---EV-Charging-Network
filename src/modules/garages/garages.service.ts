@@ -9,6 +9,7 @@ import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { Brackets, DataSource, In, Not, Repository } from 'typeorm';
 
 import { paginate } from '../../common/dto/pagination.dto';
+import { PG, pgCode } from '../../database/database-errors';
 import { CacheService } from '../../redis/cache.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { UserRole } from '../users/user.enums';
@@ -344,7 +345,17 @@ export class GaragesService {
 
   async removeBay(ownerId: string, bayId: string) {
     await this.ownedBay(ownerId, bayId);
-    await this.bays.delete(bayId);
+    try {
+      await this.bays.delete(bayId);
+    } catch (err) {
+      // Booking history must stay intact, so a used bay can only be switched off.
+      if (pgCode(err) === PG.FOREIGN_KEY_VIOLATION) {
+        throw new ConflictException(
+          'This bay has bookings on record. Switch it off instead of removing it.',
+        );
+      }
+      throw err;
+    }
     await this.invalidate();
   }
 
