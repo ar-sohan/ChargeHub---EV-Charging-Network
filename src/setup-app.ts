@@ -58,6 +58,8 @@ export async function setupApp<T extends INestApplication>(app: T): Promise<T> {
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
+      // One clear message per field instead of every failed rule.
+      stopAtFirstError: true,
     }),
   );
   app.useGlobalFilters(new AllExceptionsFilter(errorMappers));
