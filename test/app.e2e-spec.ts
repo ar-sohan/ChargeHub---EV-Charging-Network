@@ -14,7 +14,7 @@ describe('Platform (e2e)', () => {
       imports: [AppModule],
     }).compile();
     app = await setupApp(
-      moduleRef.createNestApplication<INestApplication<App>>(),
+      moduleRef.createNestApplication<INestApplication<App>>({ rawBody: true }),
     );
     await app.init();
   });

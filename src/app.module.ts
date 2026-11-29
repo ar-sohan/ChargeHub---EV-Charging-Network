@@ -13,6 +13,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { BookingsModule } from './modules/bookings/bookings.module';
 import { GaragesModule } from './modules/garages/garages.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { PaymentsModule } from './modules/payments/payments.module';
 import { UsersModule } from './modules/users/users.module';
 import { QueueModule } from './queue/queue.module';
 import { RedisModule } from './redis/redis.module';
@@ -64,6 +65,7 @@ import { RedisModule } from './redis/redis.module';
     NotificationsModule,
     GaragesModule,
     BookingsModule,
+    PaymentsModule,
   ],
 })
 export class AppModule {}

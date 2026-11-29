@@ -58,6 +58,14 @@ export const envValidationSchema = Joi.object({
   // Marketplace rules
   BOOKING_HOLD_MINUTES: Joi.number().integer().min(5).max(60).default(15),
   PLATFORM_FEE_PERCENT: Joi.number().min(0).max(50).default(10),
+
+  // Payments (sandbox gateway + manual wallets)
+  SANDBOX_WEBHOOK_SECRET: Joi.string().min(24).required(),
+  // Public base URL of this API. When set, sandbox webhooks are delivered over
+  // HTTP like a real gateway; when empty they are handed over in-process.
+  API_PUBLIC_URL: Joi.string().uri().allow('').optional(),
+  MERCHANT_BKASH_NUMBER: Joi.string().allow('').optional(),
+  MERCHANT_NAGAD_NUMBER: Joi.string().allow('').optional(),
 });
 
 export interface Env {
@@ -91,4 +99,8 @@ export interface Env {
   MAIL_FROM: string;
   BOOKING_HOLD_MINUTES: number;
   PLATFORM_FEE_PERCENT: number;
+  SANDBOX_WEBHOOK_SECRET: string;
+  API_PUBLIC_URL?: string;
+  MERCHANT_BKASH_NUMBER?: string;
+  MERCHANT_NAGAD_NUMBER?: string;
 }

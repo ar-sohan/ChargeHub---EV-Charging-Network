@@ -51,6 +51,7 @@ export const BookingEvents = {
   Expired: 'booking.expired',
   CheckedIn: 'booking.checked_in',
   Completed: 'booking.completed',
+  NoShow: 'booking.no_show',
 } as const;
 
 export interface BookingCancelledEvent {

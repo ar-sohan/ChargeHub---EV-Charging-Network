@@ -109,6 +109,12 @@ export class CacheService {
     }
   }
 
+  /** True the first time a key is claimed within the TTL (idempotency guard). */
+  async setIfAbsent(key: string, ttlSeconds: number) {
+    const ok = await this.redis.set(`once:${key}`, '1', 'EX', ttlSeconds, 'NX');
+    return ok === 'OK';
+  }
+
   /** Fixed-window counter, e.g. for per-account abuse limits. */
   async hit(key: string, windowSeconds: number) {
     const k = `rl:${key}`;
