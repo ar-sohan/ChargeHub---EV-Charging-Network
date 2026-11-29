@@ -4,7 +4,10 @@ import {
   HealthCheck,
   HealthCheckService,
   MemoryHealthIndicator,
+  TypeOrmHealthIndicator,
 } from '@nestjs/terminus';
+
+import { RedisHealthIndicator } from './redis.health';
 
 @ApiTags('health')
 @Controller({ path: 'health', version: VERSION_NEUTRAL })
@@ -12,6 +15,8 @@ export class HealthController {
   constructor(
     private readonly health: HealthCheckService,
     private readonly memory: MemoryHealthIndicator,
+    private readonly db: TypeOrmHealthIndicator,
+    private readonly redis: RedisHealthIndicator,
   ) {}
 
   /** Liveness: the process is up and not leaking memory. */
@@ -20,6 +25,16 @@ export class HealthController {
   live() {
     return this.health.check([
       () => this.memory.checkHeap('heap', 512 * 1024 * 1024),
+    ]);
+  }
+
+  /** Readiness: dependencies are reachable, so the instance can take traffic. */
+  @Get('ready')
+  @HealthCheck()
+  ready() {
+    return this.health.check([
+      () => this.db.pingCheck('database', { timeout: 2_000 }),
+      () => this.redis.isHealthy('redis'),
     ]);
   }
 }
