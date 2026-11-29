@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import { Audit } from '../../common/audit/audit';
 import {
   AuthUser,
   CurrentUser,
@@ -148,6 +149,7 @@ export class AdminGaragesController {
 
   @Post(':id/approve')
   @HttpCode(200)
+  @Audit('garage.approve', 'garage')
   approve(
     @CurrentUser() admin: AuthUser,
     @Param('id', ParseUUIDPipe) id: string,
@@ -158,6 +160,7 @@ export class AdminGaragesController {
 
   @Post(':id/reject')
   @HttpCode(200)
+  @Audit('garage.reject', 'garage')
   reject(
     @CurrentUser() admin: AuthUser,
     @Param('id', ParseUUIDPipe) id: string,
@@ -168,6 +171,7 @@ export class AdminGaragesController {
 
   @Post(':id/suspend')
   @HttpCode(200)
+  @Audit('garage.suspend', 'garage')
   suspend(
     @CurrentUser() admin: AuthUser,
     @Param('id', ParseUUIDPipe) id: string,

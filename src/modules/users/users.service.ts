@@ -49,7 +49,11 @@ export class UsersService {
     return bcrypt.hash(password, BCRYPT_ROUNDS);
   }
 
-  async create(dto: RegisterDto | (RegisterDto & { role: UserRole.ADMIN })) {
+  /** Self sign-up, or admin-created accounts (any role, active immediately). */
+  async create(
+    dto: Omit<RegisterDto, 'role'> & { role: UserRole },
+    opts: { byAdmin?: boolean } = {},
+  ) {
     const phone = normalisePhone(dto.phone);
     const exists = await this.users.findOne({
       where: phone ? [{ email: dto.email }, { phone }] : [{ email: dto.email }],

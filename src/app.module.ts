@@ -9,6 +9,7 @@ import { ThrottlingModule } from './common/throttling.module';
 import { Env, envValidationSchema } from './config/env.validation';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
+import { AdminModule } from './modules/admin/admin.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BookingsModule } from './modules/bookings/bookings.module';
 import { GaragesModule } from './modules/garages/garages.module';
@@ -68,6 +69,7 @@ import { RedisModule } from './redis/redis.module';
     BookingsModule,
     PaymentsModule,
     MaintenanceModule,
+    AdminModule,
   ],
 })
 export class AppModule {}

@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import { Audit } from '../../common/audit/audit';
 import {
   AuthUser,
   CurrentUser,
@@ -84,6 +85,7 @@ export class MaintenanceController {
   @Post('tickets/:id/assign')
   @HttpCode(200)
   @Roles(UserRole.ADMIN)
+  @Audit('ticket.assign', 'ticket')
   assign(
     @CurrentUser() user: AuthUser,
     @Param('id', ParseUUIDPipe) id: IdParam,

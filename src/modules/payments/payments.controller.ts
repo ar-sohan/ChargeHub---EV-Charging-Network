@@ -15,6 +15,7 @@ import { Throttle } from '@nestjs/throttler';
 import type { RawBodyRequest } from '@nestjs/common';
 import type { Request } from 'express';
 
+import { Audit } from '../../common/audit/audit';
 import { PaginationQueryDto } from '../../common/dto/pagination.dto';
 import {
   AuthUser,
@@ -143,6 +144,7 @@ export class AdminPaymentsController {
   @ApiOperation({
     summary: 'Validate a payment (confirms manual-payment bookings)',
   })
+  @Audit('payment.verify', 'payment')
   verify(
     @CurrentUser() admin: AuthUser,
     @Param('id', ParseUUIDPipe) id: string,
@@ -152,6 +154,7 @@ export class AdminPaymentsController {
 
   @Post('payments/:id/reject')
   @HttpCode(200)
+  @Audit('payment.reject', 'payment')
   reject(
     @CurrentUser() admin: AuthUser,
     @Param('id', ParseUUIDPipe) id: string,
@@ -162,6 +165,7 @@ export class AdminPaymentsController {
 
   @Post('payments/:id/refund')
   @HttpCode(200)
+  @Audit('payment.refund', 'payment')
   refund(
     @CurrentUser() admin: AuthUser,
     @Param('id', ParseUUIDPipe) id: string,
@@ -177,6 +181,7 @@ export class AdminPaymentsController {
 
   @Post('payouts/:id/mark-paid')
   @HttpCode(200)
+  @Audit('payout.mark_paid', 'payout')
   markPaid(
     @CurrentUser() admin: AuthUser,
     @Param('id', ParseUUIDPipe) id: string,
@@ -193,6 +198,7 @@ export class AdminPaymentsController {
 
   @Post('payouts/:id/reject')
   @HttpCode(200)
+  @Audit('payout.reject', 'payout')
   rejectPayout(
     @CurrentUser() admin: AuthUser,
     @Param('id', ParseUUIDPipe) id: string,
