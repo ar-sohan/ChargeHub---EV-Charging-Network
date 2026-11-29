@@ -7,9 +7,12 @@ import {
   TypeOrmHealthIndicator,
 } from '@nestjs/terminus';
 
+import { Public } from '../modules/auth/decorators/auth.decorators';
 import { RedisHealthIndicator } from './redis.health';
 
 @ApiTags('health')
+// Load balancers and uptime monitors call these without credentials.
+@Public()
 @Controller({ path: 'health', version: VERSION_NEUTRAL })
 export class HealthController {
   constructor(
