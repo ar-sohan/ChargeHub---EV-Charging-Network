@@ -1,28 +1,46 @@
 import { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 
-import { AppModule } from '../src/app.module';
-import { setupApp } from '../src/setup-app';
+import { bootApp } from './utils';
 
 describe('Platform (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-    app = await setupApp(
-      moduleRef.createNestApplication<INestApplication<App>>({ rawBody: true }),
-    );
-    await app.init();
+    app = await bootApp();
   });
 
   afterAll(() => app.close());
 
-  it('reports liveness', () =>
-    request(app.getHttpServer()).get('/health/live').expect(200));
+  it('reports liveness and readiness', async () => {
+    await request(app.getHttpServer()).get('/health/live').expect(200);
+    const ready = await request(app.getHttpServer())
+      .get('/health/ready')
+      .expect(200);
+    expect(ready.body.info).toMatchObject({
+      database: { status: 'up' },
+      redis: { status: 'up' },
+    });
+  });
+
+  it('rejects anonymous access to protected routes', () =>
+    request(app.getHttpServer()).get('/api/v1/users/me').expect(401));
+
+  it('does not let anyone sign up as an admin', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({
+        fullName: 'Mallory',
+        email: 'm@x.io',
+        password: 'Password123',
+        role: 'ADMIN',
+      })
+      .expect(400);
+    expect(res.body.details).toEqual([
+      'Choose driver, garage owner or technician',
+    ]);
+  });
 
   it('returns the standard error shape for unknown routes', async () => {
     const res = await request(app.getHttpServer())
