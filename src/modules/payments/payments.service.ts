@@ -172,7 +172,7 @@ export class PaymentsService {
       currency: booking.currency,
       description: `Bay ${booking.bay.label} · ${booking.garage.name}`,
       customerEmail: driver.email,
-      returnUrl: `${base}/app/bookings/${booking.id}?payment=${payment.id}`,
+      returnUrl: `${base}/bookings/${booking.id}?payment=${payment.id}`,
     });
     await this.payments.update(payment.id, {
       gatewaySessionId: session.sessionId,
