@@ -54,6 +54,10 @@ export const envValidationSchema = Joi.object({
   MAIL_USER: Joi.string().allow('').optional(),
   MAIL_PASS: Joi.string().allow('').optional(),
   MAIL_FROM: Joi.string().default('ChargeHub <no-reply@chargehub.local>'),
+
+  // Marketplace rules
+  BOOKING_HOLD_MINUTES: Joi.number().integer().min(5).max(60).default(15),
+  PLATFORM_FEE_PERCENT: Joi.number().min(0).max(50).default(10),
 });
 
 export interface Env {
@@ -85,4 +89,6 @@ export interface Env {
   MAIL_USER?: string;
   MAIL_PASS?: string;
   MAIL_FROM: string;
+  BOOKING_HOLD_MINUTES: number;
+  PLATFORM_FEE_PERCENT: number;
 }
