@@ -24,7 +24,10 @@
     "migration:run": "npm run typeorm -- migration:run",
     "migration:revert": "npm run typeorm -- migration:revert",
     "migration:run:prod": "typeorm -d dist/database/data-source.js migration:run",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "seed": "ts-node -T src/database/seed.ts",
+    "seed:reset": "ts-node -T src/database/seed.ts --reset",
+    "seed:prod": "node dist/database/seed.js"
   },
   "dependencies": {
     "@nest-lab/throttler-storage-redis": "^1.2.0",
