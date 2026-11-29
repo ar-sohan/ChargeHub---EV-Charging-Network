@@ -2,7 +2,7 @@ import { Column, Entity, Index, ManyToOne, OneToMany } from 'typeorm';
 
 import { BaseEntity } from '../../../database/base.entity';
 import { User } from '../../users/entities/user.entity';
-import { ALWAYS_OPEN, GarageStatus } from '../garage.enums';
+import { GarageStatus } from '../garage.enums';
 import type { Amenity, OpeningHours } from '../garage.enums';
 import { Bay } from './bay.entity';
 
@@ -51,7 +51,8 @@ export class Garage extends BaseEntity {
   @Column({ type: 'text', array: true, default: () => "'{}'" })
   amenities!: Amenity[];
 
-  @Column({ type: 'jsonb', default: () => `'${JSON.stringify(ALWAYS_OPEN)}'` })
+  /** Defaults to ALWAYS_OPEN in GaragesService.create. */
+  @Column({ type: 'jsonb' })
   openingHours!: OpeningHours;
 
   @Index()

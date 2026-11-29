@@ -64,7 +64,8 @@ export class Booking extends BaseEntity {
   @Column({ type: 'timestamptz', nullable: true })
   holdExpiresAt!: Date | null;
 
-  @Column({ type: 'varchar', length: 20, nullable: true })
+  /** Full Bangladeshi plates run to ~22 characters, e.g. DHAKA METRO GA 11-2345. */
+  @Column({ type: 'varchar', length: 32, nullable: true })
   vehiclePlate!: string | null;
 
   @Column({ type: 'varchar', length: 60, nullable: true })

@@ -23,7 +23,13 @@ import {
 } from './dto/garages.dto';
 import { Bay } from './entities/bay.entity';
 import { Garage } from './entities/garage.entity';
-import { Amenity, BayStatus, GarageStatus, OpeningHours } from './garage.enums';
+import {
+  ALWAYS_OPEN,
+  Amenity,
+  BayStatus,
+  GarageStatus,
+  OpeningHours,
+} from './garage.enums';
 
 /** Cache namespaces: listing data vs. anything that depends on bookings. */
 export const CACHE_GARAGES = 'garages';
@@ -251,7 +257,8 @@ export class GaragesService {
         ownerId,
         contactPhone: normalisePhone(dto.contactPhone),
         amenities: (dto.amenities ?? []) as Amenity[],
-        openingHours: dto.openingHours as OpeningHours | undefined,
+        openingHours:
+          (dto.openingHours as OpeningHours | undefined) ?? ALWAYS_OPEN,
         status: GarageStatus.DRAFT,
       }),
     );

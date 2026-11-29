@@ -36,7 +36,7 @@ export class CreateBookingDto extends QuoteQuery {
   @ApiPropertyOptional({ example: 'DHAKA METRO GA 11-2345' })
   @IsOptional()
   @IsString()
-  @MaxLength(20)
+  @MaxLength(32)
   @Transform(({ value }) =>
     typeof value === 'string' ? value.trim().toUpperCase() : value,
   )
