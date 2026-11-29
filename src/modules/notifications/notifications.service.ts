@@ -16,7 +16,7 @@ export interface NotifyInput {
   body: string;
   data?: Record<string, unknown>;
   /** Also send an email with the same content (and an optional button). */
-  email?: { action?: { label: string; url: string } } | true;
+  email?: { action?: { label: string; url: string } } | boolean;
 }
 
 /**
@@ -83,7 +83,8 @@ export class NotificationsService {
       where: { id: In(userIds) },
       select: { id: true, email: true, fullName: true },
     });
-    const action = input.email === true ? undefined : input.email?.action;
+    const action =
+      typeof input.email === 'object' ? input.email.action : undefined;
     for (const r of recipients) {
       await this.mail.send(
         r.email,

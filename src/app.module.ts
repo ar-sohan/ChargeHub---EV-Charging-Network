@@ -12,6 +12,7 @@ import { HealthModule } from './health/health.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BookingsModule } from './modules/bookings/bookings.module';
 import { GaragesModule } from './modules/garages/garages.module';
+import { MaintenanceModule } from './modules/maintenance/maintenance.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { UsersModule } from './modules/users/users.module';
@@ -66,6 +67,7 @@ import { RedisModule } from './redis/redis.module';
     GaragesModule,
     BookingsModule,
     PaymentsModule,
+    MaintenanceModule,
   ],
 })
 export class AppModule {}
