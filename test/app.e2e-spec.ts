@@ -13,7 +13,9 @@ describe('Platform (e2e)', () => {
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
-    app = setupApp(moduleRef.createNestApplication()) as INestApplication<App>;
+    app = await setupApp(
+      moduleRef.createNestApplication<INestApplication<App>>(),
+    );
     await app.init();
   });
 

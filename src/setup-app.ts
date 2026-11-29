@@ -17,6 +17,7 @@ import {
   ErrorMapper,
 } from './common/filters/all-exceptions.filter';
 import type { Env } from './config/env.validation';
+import { RedisIoAdapter } from './modules/notifications/redis-io.adapter';
 
 export const API_PREFIX = 'api';
 
@@ -27,9 +28,9 @@ export const errorMappers: ErrorMapper[] = [];
  * Shared bootstrap used by main.ts and the e2e tests, so tests exercise the
  * exact same middleware, validation and error handling as production.
  */
-export function setupApp(app: INestApplication) {
+export async function setupApp<T extends INestApplication>(app: T): Promise<T> {
   const config = app.get(ConfigService<Env, true>);
-  const express = app as NestExpressApplication;
+  const express = app as unknown as NestExpressApplication;
 
   app.useLogger(app.get(Logger));
   express.set('trust proxy', config.get('TRUST_PROXY', { infer: true }));
@@ -61,6 +62,10 @@ export function setupApp(app: INestApplication) {
   );
   app.useGlobalFilters(new AllExceptionsFilter(errorMappers));
   app.enableShutdownHooks();
+
+  const io = new RedisIoAdapter(app);
+  await io.connect();
+  app.useWebSocketAdapter(io);
 
   if (config.get('SWAGGER_ENABLED', { infer: true })) {
     const doc = new DocumentBuilder()

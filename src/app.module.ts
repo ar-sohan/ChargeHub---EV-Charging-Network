@@ -10,6 +10,7 @@ import { Env, envValidationSchema } from './config/env.validation';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 import { UsersModule } from './modules/users/users.module';
 import { QueueModule } from './queue/queue.module';
 import { RedisModule } from './redis/redis.module';
@@ -58,6 +59,7 @@ import { RedisModule } from './redis/redis.module';
     HealthModule,
     AuthModule,
     UsersModule,
+    NotificationsModule,
   ],
 })
 export class AppModule {}

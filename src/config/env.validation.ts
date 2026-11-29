@@ -47,6 +47,13 @@ export const envValidationSchema = Joi.object({
   // Defaults to true in production. Set false only for plain-http local testing.
   COOKIE_SECURE: Joi.boolean().optional(),
   COOKIE_DOMAIN: Joi.string().hostname().optional(),
+
+  // SMTP. Leave MAIL_HOST empty in development to log emails instead of sending.
+  MAIL_HOST: Joi.string().allow('').optional(),
+  MAIL_PORT: Joi.number().port().default(587),
+  MAIL_USER: Joi.string().allow('').optional(),
+  MAIL_PASS: Joi.string().allow('').optional(),
+  MAIL_FROM: Joi.string().default('ChargeHub <no-reply@chargehub.local>'),
 });
 
 export interface Env {
@@ -73,4 +80,9 @@ export interface Env {
   JWT_REFRESH_TTL_DAYS: number;
   COOKIE_SECURE?: boolean;
   COOKIE_DOMAIN?: string;
+  MAIL_HOST?: string;
+  MAIL_PORT: number;
+  MAIL_USER?: string;
+  MAIL_PASS?: string;
+  MAIL_FROM: string;
 }

@@ -7,7 +7,7 @@ import { setupApp } from './setup-app';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
-  setupApp(app);
+  await setupApp(app);
   const port = app.get(ConfigService<Env, true>).get('PORT', { infer: true });
   await app.listen(port, '0.0.0.0');
 }
